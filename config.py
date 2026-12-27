@@ -57,10 +57,10 @@ class Settings:
         _load_dotenv_if_present()
         free_flag = os.environ.get("FREE_LLM_ENABLED", "true").strip().lower()
         return cls(
-            gemini_keys=_split_keys("GEMINI_API_KEYS", "GEMINI_API_KEY", "GEMINI_API_KEY_1", "GEMINI_API_KEY_2", "GEMINI_API_KEY_3"),
-            groq_keys=_split_keys("GROQ_API_KEYS", "GROQ_API_KEY", "GROQ_API_KEY_1", "GROQ_API_KEY_2", "GROQ_API_KEY_3"),
-            openrouter_keys=_split_keys("OPENROUTER_API_KEYS", "OPENROUTER_API_KEY", "OPENROUTER_API_KEY_1", "OPENROUTER_API_KEY_2"),
-            pexels_keys=_split_keys("PEXELS_API_KEYS", "PEXELS_API_KEY", "PEXELS_API_KEY_1", "PEXELS_API_KEY_2"),
+            gemini_keys=_split_keys("GEMINI_API_KEYS", "GEMINI_API_KEY", "GEMINI", "GEMINI_API_KEY_1", "GEMINI_API_KEY_2", "GEMINI_API_KEY_3"),
+            groq_keys=_split_keys("GROQ_API_KEYS", "GROQ_API_KEY", "GROQ", "GROQ_API_KEY_1", "GROQ_API_KEY_2", "GROQ_API_KEY_3"),
+            openrouter_keys=_split_keys("OPENROUTER_API_KEYS", "OPENROUTER_API_KEY", "OPENROUTER", "OPENROUTER_API_KEY_1", "OPENROUTER_API_KEY_2"),
+            pexels_keys=_split_keys("PEXELS_API_KEYS", "PEXELS_API_KEY", "PEXELS", "PEXELS_API_KEY_1", "PEXELS_API_KEY_2"),
             free_llm_enabled=free_flag not in {"0", "false", "no", "off"},
             free_llm_url=os.environ.get("FREE_LLM_URL", "https://text.pollinations.ai/openai").strip(),
             gemini_model=os.environ.get("GEMINI_MODEL", "gemini-2.0-flash").strip(),

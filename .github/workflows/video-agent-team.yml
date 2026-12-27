@@ -67,9 +67,13 @@ jobs:
       - name: Run 6-Agent Video Team (Single Workflow)
         env:
           # Add comma-separated keys in GitHub Settings -> Secrets and variables -> Actions
+          GEMINI: ${{ secrets.GEMINI }}
           GEMINI_API_KEYS: ${{ secrets.GEMINI_API_KEYS }}
+          GROQ: ${{ secrets.GROQ }}
           GROQ_API_KEYS: ${{ secrets.GROQ_API_KEYS }}
+          OPENROUTER: ${{ secrets.OPENROUTER }}
           OPENROUTER_API_KEYS: ${{ secrets.OPENROUTER_API_KEYS }}
+          PEXELS: ${{ secrets.PEXELS }}
           PEXELS_API_KEYS: ${{ secrets.PEXELS_API_KEYS }}
           FREE_LLM_ENABLED: ${{ inputs.free_llm_enabled }}
         run: |

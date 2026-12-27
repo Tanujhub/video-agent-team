@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Video Agent Studio</title>
+  <style>
+    :root {
+      --bg: #0b0f19;
+      --card: #141a29;
+      --card-2: #1c2438;
+      --border: #28324d;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --primary: #6366f1;
+      --primary-2: #8b5cf6;
+      --ok: #10b981;
+      --warn: #f59e0b;
+      --err: #ef4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 14px 14px 36px;
+    }
+    .app { max-width: 480px; margin: 0 auto; }
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 4px 14px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .logo {
+      width: 38px; height: 38px; border-radius: 12px;
+      background: linear-gradient(135deg, var(--primary), var(--primary-2));
+      display: grid; place-items: center; font-size: 20px;
+    }
+    .brand h1 { font-size: 17px; font-weight: 700; letter-spacing: -0.2px; }
+    .brand p { font-size: 11px; color: var(--muted); }
+    .pill {
+      font-size: 11px; padding: 5px 10px; border-radius: 999px;
+      border: 1px solid var(--border); background: var(--card); color: var(--muted);
+      display: flex; align-items: center; gap: 6px;
+    }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--warn); }
+    .dot.on { background: var(--ok); }
+
+    .tabs {
+      display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px;
+      background: var(--card); padding: 5px; border-radius: 14px;
+      border: 1px solid var(--border); margin-bottom: 14px;
+    }
+    .tab {
+      border: 0; background: transparent; color: var(--muted);
+      padding: 10px 6px; border-radius: 10px; font-size: 13px; font-weight: 600;
+      cursor: pointer; transition: 0.15s;
+    }
+    .tab.active {
+      background: linear-gradient(135deg, var(--primary), var(--primary-2));
+      color: #fff;
+    }
+
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 16px; padding: 15px; margin-bottom: 12px;
+    }
+    .label {
+      display: block; font-size: 12px; color: var(--muted);
+      margin-bottom: 6px; font-weight: 600;
+    }
+    input, textarea, select {
+      width: 100%; background: var(--bg); color: var(--text);
+      border: 1px solid var(--border); border-radius: 11px;
+      padding: 11px 12px; font-size: 14px; outline: none;
+    }
+    input:focus, textarea:focus, select:focus { border-color: var(--primary); }
+    textarea { resize: vertical; min-height: 76px; }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+    .field { margin-top: 12px; }
+    .field:first-child { margin-top: 0; }
+    .chips { display: flex; gap: 8px; flex-wrap: wrap; }
+    .chip {
+      flex: 1; min-width: 72px; text-align: center; padding: 9px 10px;
+      border-radius: 10px; border: 1px solid var(--border);
+      background: var(--bg); color: var(--muted); font-size: 13px; font-weight: 600;
+      cursor: pointer;
+    }
+    .chip.active { border-color: var(--primary); background: rgba(99,102,241,0.18); color: #fff; }
+
+    .toggle-row {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-top: 14px; padding: 10px 12px; border-radius: 11px;
+      background: var(--bg); border: 1px solid var(--border); font-size: 13px;
+    }
+    .btn {
+      width: 100%; border: 0; border-radius: 12px; padding: 13px;
+      font-size: 15px; font-weight: 700; cursor: pointer;
+      color: #fff; background: linear-gradient(135deg, var(--primary), var(--primary-2));
+      margin-top: 14px; transition: opacity 0.15s;
+    }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-sec {
+      width: 100%; border: 1px solid var(--border); border-radius: 11px;
+      padding: 10px 12px; font-size: 13px; font-weight: 600;
+      background: var(--card-2); color: var(--text); cursor: pointer; margin-top: 8px;
+    }
+    .toast {
+      display: none; margin-bottom: 12px; padding: 11px 13px; border-radius: 12px;
+      font-size: 13px; line-height: 1.4; border: 1px solid transparent;
+    }
+    .toast.show { display: block; }
+    .toast.ok { background: rgba(16,185,129,0.14); border-color: rgba(16,185,129,0.4); color: #a7f3d0; }
+    .toast.err { background: rgba(239,68,68,0.14); border-color: rgba(239,68,68,0.4); color: #fecaca; }
+    .toast.info { background: rgba(99,102,241,0.16); border-color: rgba(99,102,241,0.4); color: #c7d2fe; }
+
+    .run-item {
+      padding: 12px; border-radius: 12px; background: var(--bg);
+      border: 1px solid var(--border); margin-top: 9px;
+    }
+    .run-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .run-title { font-size: 13px; font-weight: 700; }
+    .run-meta { font-size: 11px; color: var(--muted); margin-top: 4px; }
+    .badge {
+      font-size: 10px; font-weight: 700; padding: 3px 8px; border-radius: 999px;
+      text-transform: uppercase;
+    }
+    .b-ok { background: rgba(16,185,129,0.2); color: #6ee7b7; }
+    .b-run { background: rgba(245,158,11,0.2); color: #fcd34d; }
+    .b-err { background: rgba(239,68,68,0.2); color: #fca5a5; }
+    .link-sm {
+      display: inline-block; margin-top: 8px; margin-right: 10px;
+      font-size: 12px; color: #a5b4fc; text-decoration: none; font-weight: 600;
+    }
+    .secret-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 9px 11px; border-radius: 10px; background: var(--bg);
+      border: 1px solid var(--border); margin-top: 8px; font-size: 12px;
+    }
+    .code { font-family: monospace; color: #c4b5fd; font-weight: 700; }
+    .copy-btn {
+      border: 1px solid var(--border); background: var(--card-2); color: var(--text);
+      padding: 5px 9px; border-radius: 8px; font-size: 11px; cursor: pointer;
+    }
+    .hint { font-size: 11.5px; color: var(--muted); line-height: 1.5; margin-top: 8px; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="header">
+      <div class="brand">
+        <div class="logo">🎬</div>
+        <div>
+          <h1>Video Agent Studio</h1>
+          <p id="repoSubtitle">Tanujhub/video-agent-team</p>
+        </div>
+      </div>
+      <div class="pill"><span class="dot" id="connDot"></span><span id="connText">Setup</span></div>
+    </div>
+
+    <div id="toast" class="toast"></div>
+
+    <div class="tabs">
+      <button class="tab active" data-tab="create">🎬 बनाएँ</button>
+      <button class="tab" data-tab="runs">📊 स्टेटस</button>
+      <button class="tab" data-tab="setup">🔑 कनेक्ट</button>
+    </div>
+
+    <!-- TAB 1: CREATE VIDEO -->
+    <div id="tab-create" class="panel active">
+      <div class="card">
+        <div class="field">
+          <label class="label" for="topic">वीडियो का टॉपिक</label>
+          <textarea id="topic" placeholder="उदाहरण: Students ke liye 5 best free AI tools"></textarea>
+        </div>
+
+        <div class="field">
+          <label class="label">फ़ॉर्मैट (Size)</label>
+          <div class="chips" id="formatChips">
+            <button type="button" class="chip active" data-val="9:16">📱 Shorts 9:16</button>
+            <button type="button" class="chip" data-val="16:9">🖥️ YouTube 16:9</button>
+          </div>
+        </div>
+
+        <div class="row">
+          <div>
+            <label class="label" for="language">भाषा</label>
+            <select id="language">
+              <option value="hi">हिंदी (Hindi)</option>
+              <option value="hinglish">Hinglish</option>
+              <option value="en">English</option>
+            </select>
+          </div>
+          <div>
+            <label class="label" for="duration">लंबाई</label>
+            <select id="duration">
+              <option value="20">20 सेकंड</option>
+              <option value="30" selected>30 सेकंड</option>
+              <option value="45">45 सेकंड</option>
+              <option value="60">60 सेकंड</option>
+            </select>
+          </div>
+        </div>
+
+        <label class="toggle-row">
+          <span>🆓 Free LLM fallback चालू रखें</span>
+          <input type="checkbox" id="freeLlm" checked style="width:18px;height:18px;accent-color:#6366f1;" />
+        </label>
+
+        <button class="btn" id="runBtn" type="button">🚀 वीडियो बनाना शुरू करें</button>
+        <p class="hint">यह सीधे आपके GitHub Actions क्लाउड वर्कफ़्लो को चलाता है। आपके फ़ोन पर कोई लोड नहीं पड़ेगा।</p>
+      </div>
+    </div>
+
+    <!-- TAB 2: RUNS & STATUS -->
+    <div id="tab-runs" class="panel">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span class="label" style="margin:0;">GitHub क्लाउड रन</span>
+          <button class="copy-btn" id="refreshBtn" type="button">↻ Refresh</button>
+        </div>
+        <div id="runsList">
+          <p class="hint">स्टेटस देखने के लिए पहले <b>🔑 कनेक्ट</b> टैब में अपना GitHub Token सेव करें।</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 3: SETUP & API KEYS -->
+    <div id="tab-setup" class="panel">
+      <div class="card">
+        <div class="field">
+          <label class="label" for="repoInput">GitHub Repository</label>
+          <input id="repoInput" value="Tanujhub/video-agent-team" />
+        </div>
+        <div class="field">
+          <label class="label" for="tokenInput">GitHub Token (सिर्फ़ आपके फ़ोन में सेव रहेगा)</label>
+          <input id="tokenInput" type="password" placeholder="ghp_... या github_pat_..." />
+        </div>
+        <button class="btn" id="saveConnBtn" type="button">✅ सेव करें और कनेक्ट करें</button>
+        <p class="hint">
+          Token कहाँ से लें: GitHub → Settings → Developer settings → Personal access tokens → <b>repo</b> और <b>workflow</b> permission ऑन करें।
+          आपका टोकन केवल इस फ़ोन के ब्राउज़र में रहता है।
+        </p>
+      </div>
+
+      <div class="card">
+        <span class="label">GitHub Secrets (API Keys यहाँ डालें)</span>
+        <div class="secret-row">
+          <span class="code">GEMINI</span>
+          <button class="copy-btn" data-copy="GEMINI">Copy</button>
+        </div>
+        <div class="secret-row">
+          <span class="code">GROQ_API_KEYS</span>
+          <button class="copy-btn" data-copy="GROQ_API_KEYS">Copy</button>
+        </div>
+        <div class="secret-row">
+          <span class="code">OPENROUTER_API_KEYS</span>
+          <button class="copy-btn" data-copy="OPENROUTER_API_KEYS">Copy</button>
+        </div>
+        <div class="secret-row">
+          <span class="code">PEXELS_API_KEYS</span>
+          <button class="copy-btn" data-copy="PEXELS_API_KEYS">Copy</button>
+        </div>
+        <p class="hint">
+          एक से ज़्यादा keys हों तो comma (<code>,</code>) से अलग करके डालें। आपका <b>GEMINI</b> secret पहले से सेव है और काम करने के लिए तैयार है!
+        </p>
+        <button class="btn-sec" id="copySecretsUrlBtn" type="button">📋 Secrets पेज लिंक कॉपी करें</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "video_agent_studio_cfg_v1";
+    const state = {
+      repo: "Tanujhub/video-agent-team",
+      token: "",
+      format: "9:16",
+      workflowFile: "video-agent-team.yml"
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    function showToast(msg, type = "info") {
+      const el = $("toast");
+      el.className = "toast show " + type;
+      el.textContent = msg;
+    }
+
+    function loadConfig() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed.repo) state.repo = parsed.repo;
+          if (parsed.token) state.token = parsed.token;
+        }
+      } catch (_) {}
+      $("repoInput").value = state.repo;
+      $("tokenInput").value = state.token;
+      $("repoSubtitle").textContent = state.repo;
+      updateBadge();
+    }
+
+    function updateBadge() {
+      const connected = Boolean(state.token && state.repo.includes("/"));
+      $("connDot").className = connected ? "dot on" : "dot";
+      $("connText").textContent = connected ? "Connected" : "Setup";
+    }
+
+    document.querySelectorAll(".tab").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab").forEach((b) => b.classList.remove("active"));
+        document.querySelectorAll(".panel").forEach((p) => p.classList.remove("active"));
+        btn.classList.add("active");
+        $("tab-" + btn.dataset.tab).classList.add("active");
+        if (btn.dataset.tab === "runs" && state.token) fetchRuns();
+      });
+    });
+
+    document.querySelectorAll("#formatChips .chip").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        document.querySelectorAll("#formatChips .chip").forEach((c) => c.classList.remove("active"));
+        chip.classList.add("active");
+        state.format = chip.dataset.val;
+      });
+    });
+
+    document.querySelectorAll("[data-copy]").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(btn.dataset.copy);
+          showToast(`कॉपी हो गया: ${btn.dataset.copy}`, "ok");
+        } catch (_) {
+          showToast(`नाम: ${btn.dataset.copy}`, "info");
+        }
+      });
+    });
+
+    $("copySecretsUrlBtn").addEventListener("click", async () => {
+      const url = `https://github.com/${state.repo}/settings/secrets/actions`;
+      try {
+        await navigator.clipboard.writeText(url);
+        showToast("Secrets लिंक कॉपी हो गया! ब्राउज़र में पेस्ट करके खोलें।", "ok");
+      } catch (_) {
+        showToast(url, "info");
+      }
+    });
+
+    $("saveConnBtn").addEventListener("click", async () => {
+      const repo = $("repoInput").value.trim().replace(/^https:\/\/github\.com\//, "").replace(/\/$/, "");
+      const token = $("tokenInput").value.trim();
+      if (!repo.includes("/")) {
+        showToast("सही Repo नाम डालें, जैसे: Tanujhub/video-agent-team", "err");
+        return;
+      }
+      state.repo = repo;
+      state.token = token;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ repo, token }));
+      $("repoSubtitle").textContent = repo;
+      updateBadge();
+      if (!token) {
+        showToast("Repo सेव हो गया। चलाने के लिए GitHub Token डालें।", "info");
+        return;
+      }
+      showToast("कनेक्शन चेक हो रहा है...", "info");
+      try {
+        const res = await fetch(`https://api.github.com/repos/${repo}`, {
+          headers: { Authorization: `Bearer ${token}`, Accept: "application/vnd.github+json" }
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        showToast("✅ GitHub कनेक्ट हो गया! अब 'बनाएँ' टैब से वीडियो चलाएँ।", "ok");
+      } catch (err) {
+        showToast(`कनेक्ट नहीं हुआ (${err.message})। Token चेक करें।`, "err");
+      }
+    });
+
+    $("runBtn").addEventListener("click", async () => {
+      const topic = $("topic").value.trim();
+      if (!topic) {
+        showToast("पहले वीडियो का टॉपिक लिखें।", "err");
+        return;
+      }
+      if (!state.token) {
+        showToast("पहले '🔑 कनेक्ट' टैब में अपना GitHub Token डालकर सेव करें।", "err");
+        return;
+      }
+      const btn = $("runBtn");
+      btn.disabled = true;
+      btn.textContent = "⏳ GitHub को भेजा जा रहा है...";
+      try {
+        const res = await fetch(
+          `https://api.github.com/repos/${state.repo}/actions/workflows/${state.workflowFile}/dispatches`,
+          {
+            method: "POST",
+            headers: {
+              Authorization: `Bearer ${state.token}`,
+              Accept: "application/vnd.github+json",
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+              ref: "main",
+              inputs: {
+                topic,
+                format: state.format,
+                language: $("language").value,
+                duration_seconds: $("duration").value,
+                free_llm_enabled: $("freeLlm").checked
+              }
+            })
+          }
+        );
+        if (res.status === 204) {
+          showToast("🎉 वीडियो बनना शुरू हो गया! 'स्टेटस' टैब में लाइव देखें।", "ok");
+          setTimeout(() => {
+            document.querySelector('[data-tab="runs"]').click();
+          }, 1200);
+        } else {
+          const data = await res.json().catch(() => ({}));
+          throw new Error(data.message || `HTTP ${res.status}`);
+        }
+      } catch (err) {
+        showToast(`Error: ${err.message}`, "err");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "🚀 वीडियो बनाना शुरू करें";
+      }
+    });
+
+    async function fetchRuns() {
+      const box = $("runsList");
+      if (!state.token) {
+        box.innerHTML = `<p class="hint">पहले <b>🔑 कनेक्ट</b> टैब में अपना GitHub Token सेव करें।</p>`;
+        return;
+      }
+      box.innerHTML = `<p class="hint">लोड हो रहा है...</p>`;
+      try {
+        const res = await fetch(
+          `https://api.github.com/repos/${state.repo}/actions/workflows/${state.workflowFile}/runs?per_page=8`,
+          { headers: { Authorization: `Bearer ${state.token}`, Accept: "application/vnd.github+json" } }
+        );
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        const runs = data.workflow_runs || [];
+        if (!runs.length) {
+          box.innerHTML = `<p class="hint">अभी कोई रन नहीं है। <b>बनाएँ</b> टैब से पहला वीडियो चलाएँ!</p>`;
+          return;
+        }
+        box.innerHTML = runs.map((r) => {
+          const st = r.status === "completed" ? (r.conclusion || "done") : r.status;
+          const bClass = r.conclusion === "success" ? "b-ok" : (r.status !== "completed" ? "b-run" : "b-err");
+          const dt = new Date(r.created_at).toLocaleString();
+          return `
+            <div class="run-item">
+              <div class="run-top">
+                <div class="run-title">Run #${r.run_number}</div>
+                <span class="badge ${bClass}">${st}</span>
+              </div>
+              <div class="run-meta">${dt}</div>
+              <a class="link-sm" href="${r.html_url}" target="_blank" rel="noopener">GitHub पर देखें / डाउनलोड करें ↗</a>
+            </div>
+          `;
+        }).join("");
+      } catch (err) {
+        box.innerHTML = `<p class="hint" style="color:#fca5a5;">स्टेटस लोड नहीं हुआ: ${err.message}</p>`;
+      }
+    }
+
+    $("refreshBtn").addEventListener("click", fetchRuns);
+    loadConfig();
+  </script>
+</body>
+</html>
