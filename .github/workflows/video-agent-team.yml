@@ -71,8 +71,6 @@ jobs:
           GROQ_API_KEYS: ${{ secrets.GROQ_API_KEYS }}
           OPENROUTER_API_KEYS: ${{ secrets.OPENROUTER_API_KEYS }}
           PEXELS_API_KEYS: ${{ secrets.PEXELS_API_KEYS }}
-          CALLMEBOT_USER: ${{ secrets.CALLMEBOT_USER }}
-          CALLMEBOT_API_KEY: ${{ secrets.CALLMEBOT_API_KEY }}
           FREE_LLM_ENABLED: ${{ inputs.free_llm_enabled }}
         run: |
           python run_team.py \

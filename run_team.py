@@ -9,7 +9,6 @@ import sys
 from pathlib import Path
 
 from agents import (
-    CallerAgent,
     EditorAgent,
     PlannerAgent,
     QAAgent,
@@ -104,12 +103,6 @@ def main() -> int:
     qa_report_path = OUTPUT_DIR / "qa_report.json"
     report = qa.run(final_video, qa_report_path, expected_format=args.video_format)
     print(f"      QA Status: {report['status']} | Duration: {report['duration_sec']}s | Res: {report['resolution']}")
-
-    # 7. Optional Free Voice Call Notifier (CallMeBot)
-    print("[7/7] CallerAgent checking free CallMeBot voice call...")
-    caller = CallerAgent(settings)
-    call_result = caller.run(args.topic, report)
-    _save_json(WORK_DIR / "07_call.json", call_result)
 
     return 0 if report["status"] == "PASS" else 1
 

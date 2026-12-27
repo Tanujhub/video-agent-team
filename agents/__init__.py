@@ -1,6 +1,5 @@
 """6-Agent Video Creation Team package."""
 
-from .caller import CallerAgent
 from .editor import EditorAgent
 from .planner import PlannerAgent
 from .qa import QAAgent
@@ -15,5 +14,4 @@ __all__ = [
     "VoiceAgent",
     "EditorAgent",
     "QAAgent",
-    "CallerAgent",
 ]

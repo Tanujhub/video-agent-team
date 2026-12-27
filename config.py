@@ -51,9 +51,6 @@ class Settings:
     groq_model: str = "llama-3.3-70b-versatile"
     openrouter_model: str = "meta-llama/llama-3.3-70b-instruct:free"
     request_timeout: int = 45
-    callmebot_user: str = ""
-    callmebot_api_key: str = ""
-    callmebot_lang: str = "en-US-Standard-B"
 
     @classmethod
     def from_env(cls) -> "Settings":
@@ -70,9 +67,6 @@ class Settings:
             groq_model=os.environ.get("GROQ_MODEL", "llama-3.3-70b-versatile").strip(),
             openrouter_model=os.environ.get("OPENROUTER_MODEL", "meta-llama/llama-3.3-70b-instruct:free").strip(),
             request_timeout=int(os.environ.get("LLM_TIMEOUT", "45")),
-            callmebot_user=os.environ.get("CALLMEBOT_USER", "").strip(),
-            callmebot_api_key=os.environ.get("CALLMEBOT_API_KEY", "").strip(),
-            callmebot_lang=os.environ.get("CALLMEBOT_LANG", "en-US-Standard-B").strip(),
         )
 
     def summary(self) -> dict[str, object]:
@@ -82,7 +76,6 @@ class Settings:
             "openrouter_keys": len(self.openrouter_keys),
             "pexels_keys": len(self.pexels_keys),
             "free_llm_enabled": self.free_llm_enabled,
-            "callmebot_configured": bool(self.callmebot_user),
         }
 
 
