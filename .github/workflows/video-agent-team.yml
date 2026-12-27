@@ -1,0 +1,94 @@
+name: Video Agent Team
+
+on:
+  workflow_dispatch:
+    inputs:
+      topic:
+        description: "Video topic (e.g. 5 AI tools for students)"
+        required: true
+        type: string
+      format:
+        description: "Video aspect ratio"
+        required: true
+        type: choice
+        default: "9:16"
+        options:
+          - "9:16"
+          - "16:9"
+      language:
+        description: "Script & voiceover language"
+        required: true
+        type: choice
+        default: "hi"
+        options:
+          - "hi"
+          - "hinglish"
+          - "en"
+      duration_seconds:
+        description: "Target duration in seconds"
+        required: true
+        type: choice
+        default: "30"
+        options:
+          - "20"
+          - "30"
+          - "45"
+          - "60"
+      free_llm_enabled:
+        description: "Enable free no-key LLM fallback (Pollinations)"
+        required: false
+        type: boolean
+        default: true
+
+jobs:
+  build-video:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install FFmpeg and Hindi fonts
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg fonts-noto-core fonts-dejavu-core
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Run 6-Agent Video Team (Single Workflow)
+        env:
+          # Add comma-separated keys in GitHub Settings -> Secrets and variables -> Actions
+          GEMINI_API_KEYS: ${{ secrets.GEMINI_API_KEYS }}
+          GROQ_API_KEYS: ${{ secrets.GROQ_API_KEYS }}
+          OPENROUTER_API_KEYS: ${{ secrets.OPENROUTER_API_KEYS }}
+          PEXELS_API_KEYS: ${{ secrets.PEXELS_API_KEYS }}
+          FREE_LLM_ENABLED: ${{ inputs.free_llm_enabled }}
+        run: |
+          python run_team.py \
+            --topic "${{ inputs.topic }}" \
+            --format "${{ inputs.format }}" \
+            --language "${{ inputs.language }}" \
+            --duration "${{ inputs.duration_seconds }}"
+
+      - name: Upload final video and agent artifacts
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: video-agent-output
+          path: |
+            output/final_video.mp4
+            output/qa_report.json
+            output/work/audio/captions.srt
+            output/work/01_plan.json
+            output/work/02_script.json
+            output/work/04_visuals.json
+          retention-days: 14
