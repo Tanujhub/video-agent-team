@@ -50,15 +50,45 @@
     .dot.on { background: var(--ok); }
 
     .tabs {
-      display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px;
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px;
       background: var(--card); padding: 5px; border-radius: 14px;
       border: 1px solid var(--border); margin-bottom: 14px;
     }
     .tab {
       border: 0; background: transparent; color: var(--muted);
-      padding: 10px 6px; border-radius: 10px; font-size: 13px; font-weight: 600;
+      padding: 9px 4px; border-radius: 10px; font-size: 11.5px; font-weight: 600;
       cursor: pointer; transition: 0.15s;
     }
+    .agent-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-bottom: 10px;
+    }
+    .agent-btn {
+      border: 1px solid var(--border); background: var(--bg); color: var(--muted);
+      border-radius: 10px; padding: 8px 4px; font-size: 11px; font-weight: 600;
+      cursor: pointer; text-align: center;
+    }
+    .agent-btn.active {
+      border-color: var(--primary); background: rgba(99,102,241,0.22); color: #fff;
+    }
+    .chat-box {
+      max-height: 220px; overflow-y: auto; background: var(--bg);
+      border: 1px solid var(--border); border-radius: 12px; padding: 10px;
+      display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px;
+    }
+    .msg {
+      padding: 8px 10px; border-radius: 10px; font-size: 12.5px; line-height: 1.45;
+      max-width: 90%;
+    }
+    .msg.user { align-self: flex-end; background: var(--primary); color: #fff; }
+    .msg.bot { align-self: flex-start; background: var(--card-2); color: var(--text); }
+    .voice-row { display: flex; gap: 8px; align-items: center; }
+    .mic-btn {
+      flex: 0 0 46px; height: 42px; border: 0; border-radius: 11px;
+      background: linear-gradient(135deg, #ec4899, #8b5cf6); color: #fff;
+      font-size: 18px; cursor: pointer;
+    }
+    .mic-btn.listening { animation: pulse 1s infinite; }
+    @keyframes pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.08); } }
     .tab.active {
       background: linear-gradient(135deg, var(--primary), var(--primary-2));
       color: #fff;
@@ -167,6 +197,7 @@
 
     <div class="tabs">
       <button class="tab active" data-tab="create">🎬 बनाएँ</button>
+      <button class="tab" data-tab="voice">🎙️ बात</button>
       <button class="tab" data-tab="runs">📊 स्टेटस</button>
       <button class="tab" data-tab="setup">🔑 कनेक्ट</button>
     </div>
@@ -217,7 +248,35 @@
       </div>
     </div>
 
-    <!-- TAB 2: RUNS & STATUS -->
+    <!-- TAB 2: VOICE CHAT WITH ALL 6 AGENTS -->
+    <div id="tab-voice" class="panel">
+      <div class="card">
+        <span class="label">किस एजेंट से बात करनी है?</span>
+        <div class="agent-grid" id="agentGrid">
+          <button type="button" class="agent-btn active" data-agent="planner">🧠 Planner</button>
+          <button type="button" class="agent-btn" data-agent="scriptwriter">✍️ Script</button>
+          <button type="button" class="agent-btn" data-agent="voice">🗣️ Voice</button>
+          <button type="button" class="agent-btn" data-agent="visuals">🎨 Visuals</button>
+          <button type="button" class="agent-btn" data-agent="editor">🎞️ Editor</button>
+          <button type="button" class="agent-btn" data-agent="qa">✅ QA</button>
+        </div>
+        <div id="chatBox" class="chat-box">
+          <div class="msg bot">नमस्ते! ऊपर से कोई भी एजेंट चुनें और 🎤 माइक दबाकर बोलें या टाइप करें।</div>
+        </div>
+        <div class="voice-row">
+          <button class="mic-btn" id="micBtn" type="button" title="बोलें">🎤</button>
+          <input id="voiceInput" placeholder="यहाँ बोलें या लिखें..." />
+          <button class="copy-btn" id="sendVoiceBtn" type="button" style="height:42px;padding:0 12px;font-weight:700;">भेजें</button>
+        </div>
+        <label class="toggle-row" style="margin-top:10px;">
+          <span>🔊 एजेंट बोलकर जवाब दे</span>
+          <input type="checkbox" id="speakReply" checked style="width:18px;height:18px;accent-color:#6366f1;" />
+        </label>
+        <p class="hint">यह फ्री LLM (Pollinations) या आपकी API से काम करता है—सभी 6 एजेंट अपने रोल के हिसाब से हिंदी में जवाब देते हैं।</p>
+      </div>
+    </div>
+
+    <!-- TAB 3: RUNS & STATUS -->
     <div id="tab-runs" class="panel">
       <div class="card">
         <div style="display:flex;justify-content:space-between;align-items:center;">
@@ -471,6 +530,108 @@
     }
 
     $("refreshBtn").addEventListener("click", fetchRuns);
+
+    // ---- Voice Chat with all 6 Agents ----
+    const AGENT_PROMPTS = {
+      planner: "You are PlannerAgent in a 6-agent Hindi video team. Reply briefly in natural Hindi/Hinglish about hooks, scene plans, and duration.",
+      scriptwriter: "You are ScriptwriterAgent in a 6-agent Hindi video team. Reply briefly in natural Hindi/Hinglish with punchy scripts and captions.",
+      voice: "You are VoiceAgent using free Edge TTS. Reply briefly in natural Hindi/Hinglish about Hindi/English voiceovers and SRT subtitles.",
+      visuals: "You are VisualsAgent using Pexels stock clips and motion backgrounds. Reply briefly in natural Hindi/Hinglish about visuals and stock search ideas.",
+      editor: "You are EditorAgent using FFmpeg. Reply briefly in natural Hindi/Hinglish about video editing, 9:16/16:9 rendering, and audio sync.",
+      qa: "You are QAAgent checking final MP4 quality. Reply briefly in natural Hindi/Hinglish about resolution, duration, and audio/video checks."
+    };
+    let activeAgent = "planner";
+
+    document.querySelectorAll("#agentGrid .agent-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#agentGrid .agent-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        activeAgent = btn.dataset.agent;
+        addChatMsg("bot", `अब आप ${btn.textContent.trim()} से बात कर रहे हैं। बताइए, क्या मदद करूँ?`);
+      });
+    });
+
+    function addChatMsg(role, text) {
+      const box = $("chatBox");
+      const div = document.createElement("div");
+      div.className = "msg " + role;
+      div.textContent = text;
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function speakText(text) {
+      if (!$("speakReply").checked || !("speechSynthesis" in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = "hi-IN";
+        u.rate = 1.0;
+        window.speechSynthesis.speak(u);
+      } catch (_) {}
+    }
+
+    async function sendToAgent(text) {
+      const clean = (text || "").trim();
+      if (!clean) return;
+      addChatMsg("user", clean);
+      $("voiceInput").value = "";
+      addChatMsg("bot", "⏳ सोच रहा हूँ...");
+      const thinkingEl = $("chatBox").lastChild;
+      try {
+        const res = await fetch("https://text.pollinations.ai/openai", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            model: "openai",
+            messages: [
+              { role: "system", content: AGENT_PROMPTS[activeAgent] },
+              { role: "user", content: clean }
+            ]
+          })
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        const reply = data?.choices?.[0]?.message?.content?.trim() || "मैं तैयार हूँ—अपना टॉपिक बताइए।";
+        thinkingEl.textContent = reply;
+        speakText(reply);
+      } catch (err) {
+        const fallback = `(${activeAgent}) मैं अभी ऑनलाइन हूँ। टॉपिक लिखें और 'बनाएँ' टैब से वीडियो शुरू करें!`;
+        thinkingEl.textContent = fallback;
+        speakText(fallback);
+      }
+    }
+
+    $("sendVoiceBtn").addEventListener("click", () => sendToAgent($("voiceInput").value));
+    $("voiceInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") sendToAgent($("voiceInput").value);
+    });
+
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (SpeechRec) {
+      const rec = new SpeechRec();
+      rec.lang = "hi-IN";
+      rec.interimResults = false;
+      let listening = false;
+      $("micBtn").addEventListener("click", () => {
+        if (listening) { rec.stop(); return; }
+        listening = true;
+        $("micBtn").classList.add("listening");
+        showToast("🎤 सुन रहा हूँ... बोलिए", "info");
+        try { rec.start(); } catch (_) { listening = false; $("micBtn").classList.remove("listening"); }
+      });
+      rec.onresult = (e) => {
+        const spoken = e.results?.[0]?.[0]?.transcript || "";
+        if (spoken) sendToAgent(spoken);
+      };
+      rec.onerror = () => showToast("माइक से आवाज़ नहीं मिली—दुबारा कोशिश करें या टाइप करें।", "err");
+      rec.onend = () => { listening = false; $("micBtn").classList.remove("listening"); };
+    } else {
+      $("micBtn").addEventListener("click", () => {
+        showToast("इस व्यू में माइक उपलब्ध नहीं है—कृपया लिखकर भेजें या APK में खोलें।", "info");
+      });
+    }
+
     loadConfig();
   </script>
 </body>
